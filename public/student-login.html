@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Login - Digital Patashaala</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">Digital Patashaala</div>
+     </div>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="student-login.html" class="btn">Student Login</a>
+      <a href="tutor-login.html" class="btn">Tutor Login</a>
+      </nav>
+    </div>
+  </header>
+ <div style="margin-top: 400px;"></div>
+
+  <section class="form-container">
+    <h2>Student Login</h2>
+    <form id="studentLoginForm">
+      <input type="email" id="student-email" placeholder="Email" required />
+      <input type="password" id="student-password" placeholder="Password" required />
+      <button type="submit" class="login-btn">Login as Student</button>
+    </form>
+  </section>
+
+<footer class="site-footer">
+  <div class="footer-content">
+    <div class="footer-logo">
+      
+    </div>
+    <p>
+      Empowering learners and tutors with quality education and seamless digital experiences across rural and urban India.
+    </p>
+
+    <div class="footer-sections">
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="student-registration.html">Student Register</a>
+        <a href="tutor-registration.html">Tutor Register</a>
+      </div>
+
+      <div class="footer-contact">
+        <h4>Contact Us</h4>
+        <p>Email: support@digitalpatashaala.in</p>
+        <p>Phone: +91 98765 43210</p>
+        <p>Address: SRM University, Andhra Pradesh, India</p>
+      </div>
+
+      <div class="footer-social">
+        <h4>Follow Us</h4>
+        <a href="#"><img src="facebook-icon.png" alt="Facebook" /></a>
+        <a href="#"><img src="instagram-icon.png" alt="Instagram" /></a>
+        <a href="#"><img src="linkedin-icon.png" alt="LinkedIn" /></a>
+      </div>
+    </div>
+
+    <hr>
+    <p class="copyright">
+      © 2025 Digital Patashaala. All rights reserved.
+    </p>
+  </div>
+</footer>
+  <script>
+  document.getElementById('studentLoginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const loginData = {
+      email: document.getElementById('student-email').value,
+      password: document.getElementById('student-password').value
+    };
+
+    fetch('/api/student/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(loginData)
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        alert("Login successful!");
+        localStorage.setItem("student", JSON.stringify(data.student));
+        window.location.href = "student-dashboard.html";
+      } else {
+        alert(data.message || "Invalid credentials");
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Something went wrong.");
+    });
+  });
+</script>
+
+</body>
+</html>

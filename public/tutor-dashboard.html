@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tutor Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-logo">Digital Patashaala</div>
+    <ul class="navbar-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="tutor-dashboard.html">Dashboard</a></li>
+      <li><a href="index.html">Logout</a></li>
+    </ul>
+  </nav>
+
+  <!-- Header -->
+  <header>
+    <h1>Welcome, <span id="tutor-name"></span></h1>
+  </header>
+
+  <main class="container">
+    <!-- Profile Info -->
+    <section class="profile-section">
+      <h2>My Profile</h2>
+      <p><strong>Email:</strong> <span id="tutor-email"></span></p>
+      <p><strong>Connected Students:</strong> <span id="connected-count">0</span></p>
+    </section>
+
+    <!-- Connection Requests -->
+    <section class="requests-section">
+      <h2>Student Connection Requests</h2>
+      <ul id="request-list"></ul>
+    </section>
+  </main>
+<footer class="site-footer">
+  <div class="footer-content">
+    <div class="footer-logo">
+   
+    </div>
+    <p>
+      Empowering learners and tutors with quality education and seamless digital experiences across rural and urban India.
+    </p>
+
+    <div class="footer-sections">
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="student-registration.html">Student Register</a>
+        <a href="tutor-registration.html">Tutor Register</a>
+      </div>
+ <div style="margin-top: 400px;"></div>
+
+      <div class="footer-contact">
+        <h4>Contact Us</h4>
+        <p>Email: support@digitalpatashaala.in</p>
+        <p>Phone: +91 98765 43210</p>
+        <p>Address: SRM University, Andhra Pradesh, India</p>
+      </div>
+
+      <div class="footer-social">
+        <h4>Follow Us</h4>
+        <a href="#"><img src="facebook-icon.png" alt="Facebook" /></a>
+        <a href="#"><img src="instagram-icon.png" alt="Instagram" /></a>
+        <a href="#"><img src="linkedin-icon.png" alt="LinkedIn" /></a>
+      </div>
+    </div>
+
+    <hr>
+    <p class="copyright">
+      © 2025 Digital Patashaala. All rights reserved.
+    </p>
+  </div>
+</footer>
+ <script>
+  const tutor = JSON.parse(localStorage.getItem('tutor'));
+  if (!tutor) {
+    alert('Not logged in!');
+    window.location.href = 'tutor-login.html';
+  } else {
+    document.getElementById('tutor-name').textContent = tutor.name;
+    document.getElementById('tutor-email').textContent = tutor.email;
+  }
+
+  function fetchRequests() {
+    fetch(`/api/sessions/tutor/${tutor._id}`)
+      .then(res => res.json())
+      .then(data => {
+        console.log("RAW response from API:", data);
+        if (!Array.isArray(data)) {
+          alert("Something went wrong. Expected an array but got: " + JSON.stringify(data));
+          return;
+        }
+
+        const list = document.getElementById('request-list');
+        list.innerHTML = '';
+        let acceptedCount = 0;
+
+        data.forEach(session => {
+          const student = session.studentId;
+          if (session.status === 'accepted') acceptedCount++;
+
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <strong>${student?.name || 'Unknown'}</strong> — Grade: ${student?.grade || '-'}, Age: ${student?.age || '-'}<br/>
+            Status: ${session.status}<br/>
+            ${session.status === 'pending' ? `
+              <button onclick="respond('${session._id}', 'accepted')">Accept</button>
+              <button onclick="showReject('${session._id}')">Reject</button>
+              <div id="reject-box-${session._id}" style="display:none; margin-top: 5px;">
+                <input type="text" id="reject-msg-${session._id}" placeholder="Enter rejection reason" />
+                <button onclick="respond('${session._id}', 'rejected', '${session._id}')">Submit</button>
+              </div>
+            ` : session.status === 'rejected' && session.customMessage ? `<em>Message: ${session.customMessage}</em>` : ''}
+          `;
+          list.appendChild(li);
+        });
+
+        document.getElementById('connected-count').textContent = acceptedCount;
+      })
+      .catch(err => {
+        console.error("Error fetching tutor sessions:", err);
+        alert("Failed to fetch tutor sessions.");
+      });
+  }
+
+  function showReject(sessionId) {
+    document.getElementById(`reject-box-${sessionId}`).style.display = 'block';
+  }
+
+  function respond(sessionId, action, inputId = null) {
+    const customMessage = inputId ? document.getElementById(`reject-msg-${inputId}`).value : '';
+    fetch('/api/session/respond', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId, action, message: customMessage })
+    })
+    .then(res => res.json())
+    .then(data => {
+      alert(data.message);
+      fetchRequests(); // ✅ Refetch after response
+    })
+    .catch(err => {
+      console.error(err);
+      alert('Failed to respond');
+    });
+  }
+
+  // ✅ Initial call
+  fetchRequests();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Tutor Profile</title>
+</head>
+<body>
+  <h2>Tutor Profile</h2>
+  <div class="profile-box" id="tutorProfile"></div>
+
+  <script>
+    const tutor = JSON.parse(localStorage.getItem('tutorData'));
+    if (!tutor) {
+      alert("Not logged in.");
+      window.location.href = 'tutor-login.html';
+    } else {
+      document.getElementById('tutorProfile').innerHTML = `
+        <p><strong>Name:</strong> ${tutor.name}</p>
+        <p><strong>Subject:</strong> ${tutor.subject}</p>
+        <p><strong>Experience:</strong> ${tutor.experience} years</p>
+        <p><strong>Email:</strong> ${tutor.email}</p>
+        <button onclick="logout()">Logout</button>
+      `;
+    }
+
+    function logout() {
+      localStorage.removeItem('tutorData');
+      window.location.href = "tutor-login.html";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Find a Tutor – Digital Pathshaala</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+   <header class="navbar">
+     <div class="logo">
+    <img src="assets/digital.png" alt="Logo" />
+    <span>Digital Patashaala</span>
+  </div>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="my-courses.html">My Courses</a>
+      </nav>
+    </div>
+  </header>
+  
+  <header>
+    <h1>Find Your Tutor</h1>
+    <p>Search by subject or language</p>
+  </header>
+
+  <section class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search by subject or tutor name" />
+    <select id="languageFilter">
+      <option value="">All Languages</option>
+      <option value="English">English</option>
+      <option value="Hindi">Hindi</option>
+      <option value="Telugu">Telugu</option>
+    </select>
+  </section>
+
+  <section id="tutorList" class="tutor-grid">
+    <!-- Tutor cards will be inserted here via JS -->
+  </section>
+
+  <footer>
+    <p>© 2025 Digital Pathshaala | Empowering Rural Students</p>
+  </footer>
+
+  <script src="tutor.js"></script>
+</body>
+</html>
